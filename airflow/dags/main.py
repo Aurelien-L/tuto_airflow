@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import pendulum
-from airflow import DAG
+
+from airflow.sdk import DAG
+
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.smtp.operators.smtp import EmailOperator
 from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
-from airflow.task.trigger_rule import TriggerRule
+
+from airflow.sdk import TriggerRule
 
 from src.model_development import (
     load_data,
@@ -45,9 +48,10 @@ owner_task = BashOperator(
 
 send_email = EmailOperator(
     task_id="send_email",
-    to="rey.mhmmd@gmail.com",
+    to="aurelienleva.pro@gmail.com",
     subject="Notification from Airflow",
     html_content="<p>This is a notification email sent from Airflow.</p>",
+    conn_id="smtp_default",
     dag=dag,
 )
 

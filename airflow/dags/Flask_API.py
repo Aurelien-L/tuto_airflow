@@ -5,14 +5,15 @@ import os
 import time
 import pendulum
 import requests
-from airflow import DAG
-from airflow.providers.standard.operators.python import PythonOperator
 from flask import Flask, redirect, render_template
+from airflow.sdk import DAG
+from airflow.providers.standard.operators.python import PythonOperator
+
 
 # ---------- Config (Airflow 3: use REST with Basic Auth via FAB API backend) ----------
 WEBSERVER = os.getenv("AIRFLOW_WEBSERVER", "http://airflow-apiserver:8080")
-AF_USER   = os.getenv("AIRFLOW_USERNAME", os.getenv("_AIRFLOW_WWW_USER_USERNAME", "airflow"))
-AF_PASS   = os.getenv("AIRFLOW_PASSWORD", os.getenv("_AIRFLOW_WWW_USER_PASSWORD", "airflow"))
+AF_USER   = os.getenv("AIRFLOW_USERNAME", os.getenv("_AIRFLOW_WWW_USER_USERNAME", "admin"))
+AF_PASS   = os.getenv("AIRFLOW_PASSWORD", os.getenv("_AIRFLOW_WWW_USER_PASSWORD", "admin"))
 TARGET_DAG_ID = os.getenv("TARGET_DAG_ID", "Airflow_Lab2")
 
 # ---------- Default args ----------
@@ -23,6 +24,15 @@ default_args = {
 
 # ---------- Flask app ----------
 app = Flask(__name__, template_folder="templates")
+
+
+def get_token():
+    url = f"{WEBSERVER}/auth/token"
+    r = requests.post(url, json={"username": AF_USER, "password": AF_PASS}, timeout=5)
+    if r.status_code == 200:
+        return r.json().get("access_token")
+    raise RuntimeError(f"Failed to get token: {r.text}")
+    
 
 def get_latest_run_info():
     """
