@@ -1,7 +1,9 @@
-apache-airflow
+apache-airflow[postgres]
+apache-airflow-providers-fab 
 dvc[gs]
 flask
 scikit-learn
 scipy
 pandas
 numpy
+psycopg2

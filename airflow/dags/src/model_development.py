@@ -1,5 +1,6 @@
 # File: src/model_development.py
 import os
+from pathlib import Path
 import pickle
 import pandas as pd
 from sklearn.compose import make_column_transformer
@@ -7,8 +8,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-WORKING_DIR = "/opt/airflow/working_data"
-MODEL_DIR = "/opt/airflow/model"
+AIRFLOW_HOME = Path(__file__).resolve().parents[2] / "airflow"
+
+WORKING_DIR = AIRFLOW_HOME / "working_data"
+MODEL_DIR = AIRFLOW_HOME / "model"
+
 os.makedirs(WORKING_DIR, exist_ok=True)
 os.makedirs(MODEL_DIR, exist_ok=True)
 
